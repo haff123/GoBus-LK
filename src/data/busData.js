@@ -1,18 +1,20 @@
-// Demonstration Transportation Dataset for GoBus LK (Phase 02)
+// Demonstration Transportation Dataset for GoBus LK (Phase 03)
 // Note: All routes, schedules, fares, and bus statuses are simulated demonstration data.
+// Coordinates represent approximate town-centre locations (OpenStreetMap/Gazetteer reference),
+// not verified official bus stand coordinates.
 
 export const BUS_STOPS = [
-  { id: 'batticaloa', name: 'Batticaloa', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'kattankudy', name: 'Kattankudy', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'kaluwanchikudy', name: 'Kaluwanchikudy', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'kalmunai', name: 'Kalmunai', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'sainthamaruthu', name: 'Sainthamaruthu', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'karaitivu', name: 'Karaitivu', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'sammanthurai', name: 'Sammanthurai', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'nintavur', name: 'Nintavur', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'oluvil', name: 'Oluvil', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'addalaichenai', name: 'Addalaichenai', tamilName: null, sinhalaName: null, coordinates: null },
-  { id: 'akkaraipattu', name: 'Akkaraipattu', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'batticaloa', name: 'Batticaloa', tamilName: null, sinhalaName: null, coordinates: { lat: 7.717, lng: 81.7 }, isApproximate: true },
+  { id: 'kattankudy', name: 'Kattankudy', tamilName: null, sinhalaName: null, coordinates: { lat: 7.676, lng: 81.727 }, isApproximate: true },
+  { id: 'kaluwanchikudy', name: 'Kaluwanchikudy', tamilName: null, sinhalaName: null, coordinates: { lat: 7.519, lng: 81.791 }, isApproximate: true },
+  { id: 'kalmunai', name: 'Kalmunai', tamilName: null, sinhalaName: null, coordinates: { lat: 7.4167, lng: 81.8167 }, isApproximate: true },
+  { id: 'sainthamaruthu', name: 'Sainthamaruthu', tamilName: null, sinhalaName: null, coordinates: { lat: 7.395, lng: 81.832 }, isApproximate: true },
+  { id: 'karaitivu', name: 'Karaitivu', tamilName: null, sinhalaName: null, coordinates: { lat: 7.367, lng: 81.837 }, isApproximate: true },
+  { id: 'sammanthurai', name: 'Sammanthurai', tamilName: null, sinhalaName: null, coordinates: { lat: 7.365, lng: 81.797 }, isApproximate: true },
+  { id: 'nintavur', name: 'Nintavur', tamilName: null, sinhalaName: null, coordinates: { lat: 7.338, lng: 81.842 }, isApproximate: true },
+  { id: 'oluvil', name: 'Oluvil', tamilName: null, sinhalaName: null, coordinates: { lat: 7.298, lng: 81.848 }, isApproximate: true },
+  { id: 'addalaichenai', name: 'Addalaichenai', tamilName: null, sinhalaName: null, coordinates: { lat: 7.265, lng: 81.849 }, isApproximate: true },
+  { id: 'akkaraipattu', name: 'Akkaraipattu', tamilName: null, sinhalaName: null, coordinates: { lat: 7.2167, lng: 81.85 }, isApproximate: true },
 ];
 
 export const ROUTES = [

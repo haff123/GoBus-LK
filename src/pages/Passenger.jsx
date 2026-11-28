@@ -19,6 +19,7 @@ import SearchForm from '../components/SearchForm';
 import RecommendationCard from '../components/RecommendationCard';
 import DelayAlert from '../components/DelayAlert';
 import BusCard from '../components/BusCard';
+import JourneyAssistant from '../components/JourneyAssistant';
 
 export default function Passenger() {
   const { buses, lastSyncedAt } = useBus();
@@ -303,6 +304,11 @@ export default function Passenger() {
           )}
         </div>
       )}
+
+      <JourneyAssistant
+        fromStopId={hasValidParams ? rawFrom : ''}
+        toStopId={hasValidParams ? rawTo : ''}
+      />
     </div>
   );
 }

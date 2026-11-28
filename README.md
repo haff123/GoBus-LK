@@ -4,7 +4,7 @@
 
 > **Hackathon:** MLH Campus Hack Days SEUSL 2026  
 > **Sector:** Transportation & Mobility  
-> **Status:** Phase 02 — Core Application Development (Demo Mode)
+> **Status:** Phase 03 — Interactive Bus Tracking & AI Journey Assistant (Demo Mode)
 
 ---
 
@@ -14,56 +14,54 @@ Passengers in Sri Lanka struggle to access reliable information about public tra
 
 ## Proposed Solution
 
-**GoBus LK** is an intelligent public transportation web application designed for Sri Lanka. It enables passengers to search direct routes, view estimated arrival times and LKR fares, identify reported delays, and receive deterministic smart journey recommendations—while allowing drivers to publish live status, stop, delay, and crowd updates.
+**GoBus LK** is an intelligent public transportation web application designed for Sri Lanka. It enables passengers to search direct routes, view estimated arrival times and LKR fares, track simulated bus positions on an interactive map, receive deterministic smart journey recommendations, and ask natural-language questions via the **GoBus AI Assistant**.
 
 ---
 
-## Phase 02 Implemented Features
+## Implemented Features
 
-- **Transportation Dataset (`src/data/busData.js`):** 11 Eastern Province corridor stops (Batticaloa to Akkaraipattu), 6 illustrative routes, and 10+ relative-timestamp sample bus trips including the deterministic **Kalmunai → Oluvil** demonstration scenario.
-- **Shared State & Cross-Tab Sync (`src/context/BusContext.jsx`):** Single source of truth persisted under `gobus-lk-buses-v1` in `localStorage`, with automatic `storage` event synchronization across tabs of the same browser and origin.
-- **Landing Page (`src/pages/Home.jsx` & `src/components/SearchForm.jsx`):** Hero section with local SVG illustration, reusable journey search form navigating to `/find-bus?from=...&to=...`, Features, How It Works, and Benefits sections.
-- **Passenger Dashboard (`src/pages/Passenger.jsx`):** Reads URL search parameters, refreshes ETAs every 30 seconds, provides sorting (`Recommended`, `Earliest`, `Fastest`, `Lowest Fare`, `Least Crowded`) and filtering (`All`, `Express`, `Local`, `On-Time`), expandable route stop details, `DelayAlert`, and `RecommendationCard`.
-- **ETA & Smart Recommendation Engine (`src/utils/transitEngine.js`):** Deterministic JavaScript engine calculating adjusted ETA, waiting time, segment travel duration, total journey time, LKR fares, time saved vs. the next alternative, and capacity warnings when all matching buses are `Full`.
-- **Driver Dashboard (`src/pages/Driver.jsx`):** Bus selector, journey lifecycle controls (`Start`, `End`, `Cancel`), forward-only active stop progression with visual timeline, delay reporting (`0–180` min + reason), crowd level selector (`Low`, `Medium`, `Full`), and `Reset Demo Data` with confirmation.
+### Phase 01 & 02
+- React + Vite + Tailwind CSS v4 + React Router DOM (`/`, `/find-bus`, `/track-bus`, `/driver`, `/about`, `*`)
+- Eastern Province corridor dataset (11 stops, 6 routes, 10 relative-timestamp demo trips)
+- Shared `BusContext` with `gobus-lk-buses-v1` LocalStorage persistence & cross-tab `storage` synchronization
+- Passenger Dashboard with URL search params, 30-second ETA refresh, sorting, filtering, `RecommendationCard`, and `DelayAlert`
+- Driver Dashboard with lifecycle controls (`Start`, `End`, `Cancel`), forward-only stop progression, delay reporting, crowd levels, and `Reset Demo Data`
+
+### Phase 03
+- **Interactive Bus Tracking (`/track-bus`):**
+  - Built with **Leaflet**, **React Leaflet**, and **OpenStreetMap** tiles (`https://tile.openstreetmap.org/{z}/{x}/{y}.png`) with visible OpenStreetMap copyright attribution.
+  - Custom `divIcon` markers distinguishing On-Time (Green), Delayed (Amber), Selected (Blue), and Bus Stops (Navy).
+  - Illustrative stop-to-stop route polylines (completed vs. remaining segments) and clear `MapLegend`.
+  - Dynamic synchronization with `BusContext` when drivers update stops, delays, crowd levels, or statuses.
+  - `RouteTimeline` fallback and React `ErrorBoundary` so the page remains usable if map tiles or connectivity fail.
+- **GoBus AI Assistant (`src/components/JourneyAssistant.jsx`):**
+  - Conversational assistant accessible from the Passenger Dashboard supporting route search, fastest bus, cheapest bus, least crowded bus, delay checks, and arrival time queries.
+  - **Rule-Based Assistant Mode (Active Default):** Deterministic keyword & stop-name matching (`src/utils/assistant.js`) backed directly by `transitEngine.js`—works offline with zero API keys.
+  - **Optional External AI Mode (`src/services/aiService.js`):** Configured to call `POST /api/assistant` when deployed with a server-side `OPENAI_API_KEY`; automatically falls back to Rule-Based Assistant Mode during local Vite development or if the endpoint is unavailable.
 
 ---
 
-## Application Architecture
+## Geographic Coordinate Sources & Limitations
 
-```text
-src/
-├── components/     # Navbar, Footer, Layout, SearchForm, BusCard, RecommendationCard, DelayAlert
-├── context/        # BusContext.jsx (LocalStorage + cross-tab sync)
-├── data/           # busData.js (BUS_STOPS, ROUTES, createInitialBuses)
-├── hooks/          # useBus.js
-├── pages/          # Home, Passenger, Tracking (Phase 03 placeholder), Driver, About, NotFound
-├── services/       # transitService.js
-├── tests/          # Vitest automated test suites
-└── utils/          # transitEngine.js (route matching, ETA, recommendation engine)
+- Stop coordinates in `src/data/busData.js` represent **approximate town-centre locations** referenced from OpenStreetMap/gazetteer coordinates for Batticaloa, Kattankudy, Kaluwanchikudy, Kalmunai, Sainthamaruthu, Karaitivu, Sammanthurai, Nintavur, Oluvil, Addalaichenai, and Akkaraipattu.
+- Route polylines are illustrative straight-line connections between stops, **not** verified road-following routes.
+- Bus positions reflect **driver-reported stops** in Demo Mode, **not** live GPS tracking.
+
+---
+
+## Environment Variables & Local API Testing
+
+Copy `.env.example` to `.env` if configuring optional server-side AI features:
+
+```env
+OPENAI_API_KEY=
+OPENAI_MODEL=gpt-6-luna
+AI_ENABLED=false
 ```
 
----
-
-## ETA & Smart Recommendation Logic
-
-- **Adjusted ETA:** `Scheduled arrival at boarding stop + reported delay (counted once)`
-- **Remaining Wait Time:** `max(0, round((Adjusted ETA - current time) / 60000))`
-- **Travel Duration:** Sum of segment durations between selected boarding and destination stops
-- **Total Journey Time:** `Remaining wait time + travel duration`
-- **Recommendation Ranking:** Prefers non-`Full` buses, then sorts deterministically by `totalJourneyMinutes` → `estimatedFareLKR` → `crowdRank (Low=1, Medium=2, Full=3)` → `bus.id`.
-
----
-
-## Two-Tab Driver Delay Demonstration (Kalmunai → Oluvil)
-
-1. Open **Tab 1** at `/find-bus?from=kalmunai&to=oluvil`.
-   - **Express Bus A** (`5 min` wait + `25 min` travel = `30 min` total, `LKR 80`, `Low`) is **Recommended**.
-   - **Local Bus B** (`15 min` wait + `20 min` travel = `35 min` total, `LKR 60`, `Medium`) is the alternative.
-2. Open **Tab 2** at `/driver`.
-3. Select **Express Bus A**, choose **20 min** delay, and click **Update Bus Status**.
-4. Switch back to **Tab 1**: **Express Bus A** updates to `50 min` total, a **DelayAlert** appears, and **Local Bus B** automatically becomes the **Recommended** bus (`Saves 15 min`).
-5. Click **Reset Demo Data** in `/driver` to restore the initial scenario.
+- **Security:** Never use `VITE_OPENAI_API_KEY` or expose API keys in frontend JavaScript.
+- **Standard Vite Development (`npm run dev`):** Runs the frontend and automatically uses **Rule-Based Assistant Mode**.
+- **Optional Serverless Testing:** Requires a server-side runtime (such as `vercel dev`) serving `POST /api/assistant` with server-side `OPENAI_API_KEY`.
 
 ---
 
@@ -72,16 +70,18 @@ src/
 ```bash
 npm install
 npm run dev      # Start local dev server
-npm test         # Run Vitest unit & engine tests
+npm test         # Run Vitest unit, engine, and assistant tests
 npm run lint     # Run ESLint
 npm run build    # Production build
 ```
 
 ---
 
-## Current Limitations
+## Demonstration Instructions (Two-Tab Delay & Tracking Demo)
 
-- **Simulated Data:** All bus stops, routes, schedules, fares, and statuses are demonstration data, not official SLTB/NTC timetables.
-- **Same-Browser Sync Only:** `localStorage` synchronization works only across tabs within the same browser and website origin, not across separate devices.
-- **No Live GPS:** Actual GPS tracking and interactive Leaflet maps are scheduled for Phase 03.
-- **No External AI / Auth / Payments:** Recommendations use deterministic JavaScript calculations; production deployment would require verified transit feeds, authenticated driver accounts, and a centralized backend database.
+1. Open `/find-bus?from=kalmunai&to=oluvil` in **Tab 1** (`Express Bus A` is recommended at `30 min` total).
+2. Open `/driver` in **Tab 2**, select `Express Bus A`, set a **20 min** delay, and advance its stop to `Sainthamaruthu`, then click **Update Bus Status**.
+3. Check **Tab 1** (`/find-bus`): `Local Bus B` becomes the **Recommended** bus (**Saves 15 min**).
+4. Open `/track-bus?bus=bus-demo-a`: `Express Bus A` appears in **Amber** at `Sainthamaruthu` with updated `RouteTimeline` progress.
+5. Open **GoBus AI Assistant** on `/find-bus` and ask `"Are there any delayed buses?"` or `"What is the cheapest bus from Kalmunai to Oluvil?"`.
+6. Click **Reset Demo Data** in `/driver` to restore the initial state.

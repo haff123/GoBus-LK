@@ -39,3 +39,4 @@ export default function DelayAlert({ delayedBuses, recommendedBus }) {
     </div>
   );
 }
+

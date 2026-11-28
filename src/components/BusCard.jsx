@@ -214,11 +214,11 @@ export default function BusCard({
           </button>
 
           <Link
-            to={`/track-bus?busId=${encodeURIComponent(bus.id)}`}
+            to={`/track-bus?bus=${encodeURIComponent(bus.id)}`}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
           >
             <Radio className="h-3.5 w-3.5 text-[#10B981]" />
-            <span>Track Bus (Phase 03)</span>
+            <span>Track Bus</span>
           </Link>
         </div>
       </div>
