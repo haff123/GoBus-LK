@@ -77,4 +77,29 @@ describe('GoBus AI Journey Assistant', () => {
     expect(res.text).toContain('Express Bus A');
     fetchSpy.mockRestore();
   });
+
+  it('rejects empty messages and handles unsupported questions cleanly', async () => {
+    const buses = createInitialBuses(FIXED_NOW);
+    const emptyRes = runRuleBasedAssistant('   ', { buses, nowMs: FIXED_NOW });
+    expect(emptyRes.intent).toBe('clarification');
+
+    const unsupportedRes = runRuleBasedAssistant('Tell me a joke about trains', {
+      buses,
+      nowMs: FIXED_NOW,
+    });
+    expect(unsupportedRes.intent).toBe('unsupported');
+
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce({ ok: false, status: 500 });
+
+    const arrivalRes = await askJourneyAssistant(
+      'When will the next bus arrive from Kalmunai to Oluvil?',
+      { buses, nowMs: FIXED_NOW }
+    );
+    expect(arrivalRes.mode).toBe('rule-based');
+    expect(arrivalRes.text).toContain('Express Bus A');
+    fetchSpy.mockRestore();
+  });
 });
+

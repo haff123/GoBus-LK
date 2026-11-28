@@ -70,10 +70,21 @@ AI_ENABLED=false
 ```bash
 npm install
 npm run dev      # Start local dev server
-npm test         # Run Vitest unit, engine, and assistant tests
+npm test         # Run Vitest unit, data, engine, and assistant tests
 npm run lint     # Run ESLint
-npm run build    # Production build
+npm run build    # Production build (dist/)
+npm run preview  # Preview production build locally
 ```
+
+---
+
+## Known Limitations & Security Notes
+
+- **Simulated Data:** All bus stops, routes, schedules, fares, and ETAs are illustrative demonstration data, not official SLTB/NTC timetables.
+- **Driver-Reported Stops (No Live GPS):** Bus positions on `/track-bus` represent driver-reported stops in Demo Mode.
+- **Same-Browser Sync Only:** `localStorage` (`gobus-lk-buses-v1`) synchronizes across tabs in the same browser and origin, not across separate devices.
+- **Unauthenticated Driver Prototype:** The Driver Dashboard has no authentication in this hackathon prototype.
+- **Optional External AI:** Rule-Based Assistant Mode is active by default with zero API keys required. Production deployment requires verified transit data, authenticated driver accounts, and centralized backend infrastructure.
 
 ---
 

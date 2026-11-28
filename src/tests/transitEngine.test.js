@@ -161,5 +161,48 @@ describe('GoBus LK ETA & Smart Recommendation Engine', () => {
     expect(tiedAnalysis.recommendedBus.id).toBe('bus-a');
     expect(tiedAnalysis.timeSavedMinutes).toBe(0);
   });
+
+  it('guards against invalid delays, invalid timestamps, and all-Full capacity warning', () => {
+    const weirdBuses = [
+      {
+        id: 'bus-weird',
+        registrationNumber: 'EP-1111',
+        name: 'Weird Delay Bus',
+        type: 'Local',
+        routeId: 'route-kalm-akka',
+        currentStopIndex: 0,
+        scheduledStartTime: FIXED_NOW + 10 * MIN,
+        stopOffsets: [0, 5, 10, 15, 20, 27, 35],
+        fareMultiplier: 1,
+        delayMinutes: Number.NaN,
+        crowdLevel: 'Full',
+        status: 'Scheduled',
+      },
+      {
+        id: 'bus-bad-ts',
+        registrationNumber: 'EP-2222',
+        name: 'Bad Timestamp Bus',
+        type: 'Local',
+        routeId: 'route-kalm-akka',
+        currentStopIndex: 0,
+        scheduledStartTime: Number.NaN,
+        stopOffsets: [0, 5, 10, 15, 20, 27, 35],
+        fareMultiplier: 1,
+        delayMinutes: 0,
+        crowdLevel: 'Low',
+        status: 'Scheduled',
+      },
+    ];
+
+    const matches = findMatchingBuses(weirdBuses, 'kalmunai', 'oluvil', FIXED_NOW);
+    expect(matches.map((b) => b.id)).toEqual(['bus-weird']);
+    expect(Number.isFinite(matches[0].totalJourneyMinutes)).toBe(true);
+    expect(matches[0].delayMinutes).toBe(0);
+
+    const analysis = analyzeJourneys(matches);
+    expect(analysis.capacityWarning).toBe(true);
+    expect(analysis.recommendedBus.id).toBe('bus-weird');
+    expect(analysis.timeSavedMinutes).toBe(0);
+  });
 });
 

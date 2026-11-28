@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
@@ -33,6 +33,17 @@ export default function JourneyAssistant({ fromStopId = '', toStopId = '' }) {
   const [assistantMode, setAssistantMode] = useState('rule-based');
   const [error, setError] = useState('');
   const nextIdRef = useRef(1);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
 
   const sendMessage = async (textToSend) => {
     const clean = (textToSend ?? input).trim();
@@ -171,7 +182,7 @@ export default function JourneyAssistant({ fromStopId = '', toStopId = '' }) {
                   }`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
+                    className={`max-w-[85%] break-words rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed sm:text-sm ${
                       isUser
                         ? 'bg-[#059669] font-medium text-white'
                         : 'border border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A]'

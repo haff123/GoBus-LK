@@ -88,3 +88,4 @@ export default function RouteTimeline({ route, currentStopIndex = 0 }) {
     </div>
   );
 }
+
