@@ -1,5 +1,5 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { TransitProvider } from './context/TransitContext';
+import { BusProvider } from './context/BusContext';
 import Layout from './components/Layout';
 import ScrollToTop from './components/ScrollToTop';
 import Home from './pages/Home';
@@ -11,7 +11,7 @@ import NotFound from './pages/NotFound';
 
 export default function App() {
   return (
-    <TransitProvider>
+    <BusProvider>
       <BrowserRouter>
         <ScrollToTop />
         <Routes>
@@ -25,6 +25,6 @@ export default function App() {
           </Route>
         </Routes>
       </BrowserRouter>
-    </TransitProvider>
+    </BusProvider>
   );
 }

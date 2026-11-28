@@ -1,258 +1,315 @@
-// Clearly labelled sample bus data for GoBus LK (Eastern Province Corridor)
+// Demonstration Transportation Dataset for GoBus LK (Phase 02)
+// Note: All routes, schedules, fares, and bus statuses are simulated demonstration data.
 
-export const LOCATIONS = [
-  { id: 'Akkaraipattu', name: 'Akkaraipattu', subtitle: 'Main Bus Terminal' },
-  { id: 'Oluvil', name: 'Oluvil', subtitle: 'SEUSL Campus & Junction' },
-  { id: 'Sainthamaruthu', name: 'Sainthamaruthu', subtitle: 'Town Clock Tower' },
-  { id: 'Kalmunai', name: 'Kalmunai', subtitle: 'Central Bus Stand' },
-  { id: 'Sammanthurai', name: 'Sammanthurai', subtitle: 'Town Bus Stand' },
-  { id: 'Batticaloa', name: 'Batticaloa', subtitle: 'Central Terminal' },
+export const BUS_STOPS = [
+  { id: 'batticaloa', name: 'Batticaloa', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'kattankudy', name: 'Kattankudy', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'kaluwanchikudy', name: 'Kaluwanchikudy', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'kalmunai', name: 'Kalmunai', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'sainthamaruthu', name: 'Sainthamaruthu', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'karaitivu', name: 'Karaitivu', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'sammanthurai', name: 'Sammanthurai', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'nintavur', name: 'Nintavur', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'oluvil', name: 'Oluvil', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'addalaichenai', name: 'Addalaichenai', tamilName: null, sinhalaName: null, coordinates: null },
+  { id: 'akkaraipattu', name: 'Akkaraipattu', tamilName: null, sinhalaName: null, coordinates: null },
 ];
 
-// Approximate travel time (minutes) and fare (LKR) between adjacent stops
-const SEGMENT_METRICS = {
-  'Akkaraipattu->Oluvil': { minutes: 15, fare: 55 },
-  'Oluvil->Akkaraipattu': { minutes: 15, fare: 55 },
-  'Oluvil->Sainthamaruthu': { minutes: 12, fare: 45 },
-  'Sainthamaruthu->Oluvil': { minutes: 12, fare: 45 },
-  'Sainthamaruthu->Kalmunai': { minutes: 8, fare: 35 },
-  'Kalmunai->Sainthamaruthu': { minutes: 8, fare: 35 },
-  'Kalmunai->Sammanthurai': { minutes: 18, fare: 65 },
-  'Sammanthurai->Kalmunai': { minutes: 18, fare: 65 },
-  'Kalmunai->Batticaloa': { minutes: 65, fare: 190 },
-  'Batticaloa->Kalmunai': { minutes: 65, fare: 190 },
-  'Sammanthurai->Batticaloa': { minutes: 78, fare: 230 },
-  'Batticaloa->Sammanthurai': { minutes: 78, fare: 230 },
-  'Sammanthurai->Akkaraipattu': { minutes: 28, fare: 95 },
-  'Akkaraipattu->Sammanthurai': { minutes: 28, fare: 95 },
-};
-
-export const SAMPLE_BUSES = [
+export const ROUTES = [
   {
-    id: 'bus-98-01',
-    busNumber: 'EP-4582',
-    routeCode: 'Route 98',
-    routeName: 'Akkaraipattu — Batticaloa',
-    operator: 'SLTB Express',
-    serviceType: 'Normal',
-    stops: ['Akkaraipattu', 'Oluvil', 'Sainthamaruthu', 'Kalmunai', 'Batticaloa'],
-    arrivalMinutes: 5,
-    speedMultiplier: 1.0,
-    fareMultiplier: 1.0,
-    crowdLevel: 'Low',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Approaching Oluvil Junction',
-    isSample: true,
+    id: 'route-batti-akka',
+    name: 'Batticaloa — Akkaraipattu (Coastal)',
+    startStopId: 'batticaloa',
+    destinationStopId: 'akkaraipattu',
+    stopIds: [
+      'batticaloa',
+      'kattankudy',
+      'kaluwanchikudy',
+      'kalmunai',
+      'sainthamaruthu',
+      'karaitivu',
+      'nintavur',
+      'oluvil',
+      'addalaichenai',
+      'akkaraipattu',
+    ],
+    segmentDurations: [12, 22, 18, 6, 5, 6, 6, 7, 8],
+    segmentFares: [40, 75, 60, 20, 20, 20, 20, 25, 30],
+    isDemo: true,
   },
   {
-    id: 'bus-98-02',
-    busNumber: 'NB-7714',
-    routeCode: 'Route 98-E',
-    routeName: 'Akkaraipattu — Batticaloa (Semi-Luxury)',
-    operator: 'Eastern Metro',
-    serviceType: 'Semi-Luxury',
-    stops: ['Akkaraipattu', 'Oluvil', 'Sainthamaruthu', 'Kalmunai', 'Batticaloa'],
-    arrivalMinutes: 14,
-    speedMultiplier: 0.88,
-    fareMultiplier: 1.25,
-    crowdLevel: 'Moderate',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Departed Akkaraipattu Terminal',
-    isSample: true,
+    id: 'route-akka-batti',
+    name: 'Akkaraipattu — Batticaloa (Coastal)',
+    startStopId: 'akkaraipattu',
+    destinationStopId: 'batticaloa',
+    stopIds: [
+      'akkaraipattu',
+      'addalaichenai',
+      'oluvil',
+      'nintavur',
+      'karaitivu',
+      'sainthamaruthu',
+      'kalmunai',
+      'kaluwanchikudy',
+      'kattankudy',
+      'batticaloa',
+    ],
+    segmentDurations: [8, 7, 6, 6, 5, 6, 18, 22, 12],
+    segmentFares: [30, 25, 20, 20, 20, 20, 60, 75, 40],
+    isDemo: true,
   },
   {
-    id: 'bus-98-03',
-    busNumber: 'EP-2190',
-    routeCode: 'Route 98',
-    routeName: 'Akkaraipattu — Batticaloa',
-    operator: 'Private',
-    serviceType: 'Normal',
-    stops: ['Akkaraipattu', 'Oluvil', 'Sainthamaruthu', 'Kalmunai', 'Batticaloa'],
-    arrivalMinutes: 26,
-    speedMultiplier: 1.05,
-    fareMultiplier: 1.0,
-    crowdLevel: 'High',
-    status: 'Delayed',
-    delayMinutes: 9,
-    currentLocation: 'Delayed near Addalaichenai',
-    isSample: true,
+    id: 'route-kalm-akka',
+    name: 'Kalmunai — Akkaraipattu',
+    startStopId: 'kalmunai',
+    destinationStopId: 'akkaraipattu',
+    stopIds: [
+      'kalmunai',
+      'sainthamaruthu',
+      'karaitivu',
+      'nintavur',
+      'oluvil',
+      'addalaichenai',
+      'akkaraipattu',
+    ],
+    // Kalmunai -> Oluvil = 5 + 5 + 5 + 5 = 20 min, 15 + 15 + 15 + 15 = LKR 60
+    segmentDurations: [5, 5, 5, 5, 7, 8],
+    segmentFares: [15, 15, 15, 15, 25, 30],
+    isDemo: true,
   },
   {
-    id: 'bus-98-04',
-    busNumber: 'EP-8831',
-    routeCode: 'Route 98',
-    routeName: 'Batticaloa — Akkaraipattu',
-    operator: 'SLTB',
-    serviceType: 'Normal',
-    stops: ['Batticaloa', 'Kalmunai', 'Sainthamaruthu', 'Oluvil', 'Akkaraipattu'],
-    arrivalMinutes: 7,
-    speedMultiplier: 1.0,
-    fareMultiplier: 1.0,
-    crowdLevel: 'Moderate',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Passing Kaluwanchikudy',
-    isSample: true,
+    id: 'route-akka-kalm',
+    name: 'Akkaraipattu — Kalmunai',
+    startStopId: 'akkaraipattu',
+    destinationStopId: 'kalmunai',
+    stopIds: [
+      'akkaraipattu',
+      'addalaichenai',
+      'oluvil',
+      'nintavur',
+      'karaitivu',
+      'sainthamaruthu',
+      'kalmunai',
+    ],
+    segmentDurations: [8, 7, 5, 5, 5, 5],
+    segmentFares: [30, 25, 15, 15, 15, 15],
+    isDemo: true,
   },
   {
-    id: 'bus-98-05',
-    busNumber: 'NC-5509',
-    routeCode: 'Route 98-E',
-    routeName: 'Batticaloa — Akkaraipattu (A/C)',
-    operator: 'Lanka Express',
-    serviceType: 'A/C Luxury',
-    stops: ['Batticaloa', 'Kalmunai', 'Sainthamaruthu', 'Oluvil', 'Akkaraipattu'],
-    arrivalMinutes: 19,
-    speedMultiplier: 0.85,
-    fareMultiplier: 1.45,
-    crowdLevel: 'Low',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Batticaloa Central Stand',
-    isSample: true,
+    id: 'route-kalm-samm',
+    name: 'Kalmunai — Sammanthurai',
+    startStopId: 'kalmunai',
+    destinationStopId: 'sammanthurai',
+    stopIds: ['kalmunai', 'sainthamaruthu', 'karaitivu', 'sammanthurai'],
+    segmentDurations: [6, 5, 10],
+    segmentFares: [20, 20, 35],
+    isDemo: true,
   },
   {
-    id: 'bus-214-01',
-    busNumber: 'EP-3410',
-    routeCode: 'Route 214',
-    routeName: 'Sammanthurai — Kalmunai — Batticaloa',
-    operator: 'SLTB',
-    serviceType: 'Normal',
-    stops: ['Sammanthurai', 'Kalmunai', 'Batticaloa'],
-    arrivalMinutes: 9,
-    speedMultiplier: 1.0,
-    fareMultiplier: 1.0,
-    crowdLevel: 'Low',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Sammanthurai Town Stand',
-    isSample: true,
-  },
-  {
-    id: 'bus-214-02',
-    busNumber: 'EP-6021',
-    routeCode: 'Route 214',
-    routeName: 'Batticaloa — Kalmunai — Sammanthurai',
-    operator: 'Private',
-    serviceType: 'Normal',
-    stops: ['Batticaloa', 'Kalmunai', 'Sammanthurai'],
-    arrivalMinutes: 16,
-    speedMultiplier: 1.08,
-    fareMultiplier: 1.0,
-    crowdLevel: 'High',
-    status: 'Delayed',
-    delayMinutes: 12,
-    currentLocation: 'Heavy traffic near Kallady Bridge',
-    isSample: true,
-  },
-  {
-    id: 'bus-312-01',
-    busNumber: 'EP-1944',
-    routeCode: 'Route 312',
-    routeName: 'Kalmunai — Oluvil — Akkaraipattu',
-    operator: 'SEUSL Shuttle',
-    serviceType: 'Normal',
-    stops: ['Kalmunai', 'Sainthamaruthu', 'Oluvil', 'Akkaraipattu'],
-    arrivalMinutes: 4,
-    speedMultiplier: 0.95,
-    fareMultiplier: 1.0,
-    crowdLevel: 'Moderate',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Kalmunai Central Stand',
-    isSample: true,
-  },
-  {
-    id: 'bus-312-02',
-    busNumber: 'EP-7422',
-    routeCode: 'Route 312',
-    routeName: 'Akkaraipattu — Sammanthurai',
-    operator: 'SLTB',
-    serviceType: 'Normal',
-    stops: ['Akkaraipattu', 'Sammanthurai'],
-    arrivalMinutes: 11,
-    speedMultiplier: 1.0,
-    fareMultiplier: 1.0,
-    crowdLevel: 'Low',
-    status: 'On Time',
-    delayMinutes: 0,
-    currentLocation: 'Akkaraipattu Main Stand',
-    isSample: true,
-  },
-  {
-    id: 'bus-312-03',
-    busNumber: 'EP-7429',
-    routeCode: 'Route 312',
-    routeName: 'Sammanthurai — Akkaraipattu',
-    operator: 'Private',
-    serviceType: 'Normal',
-    stops: ['Sammanthurai', 'Akkaraipattu'],
-    arrivalMinutes: 22,
-    speedMultiplier: 1.05,
-    fareMultiplier: 1.0,
-    crowdLevel: 'Moderate',
-    status: 'Delayed',
-    delayMinutes: 6,
-    currentLocation: 'Malwaththa Junction',
-    isSample: true,
+    id: 'route-samm-kalm',
+    name: 'Sammanthurai — Kalmunai',
+    startStopId: 'sammanthurai',
+    destinationStopId: 'kalmunai',
+    stopIds: ['sammanthurai', 'karaitivu', 'sainthamaruthu', 'kalmunai'],
+    segmentDurations: [10, 5, 6],
+    segmentFares: [35, 20, 20],
+    isDemo: true,
   },
 ];
+
+export const ROUTE_MAP = Object.fromEntries(ROUTES.map((r) => [r.id, r]));
+export const STOP_MAP = Object.fromEntries(BUS_STOPS.map((s) => [s.id, s]));
+
+// Legacy alias kept for Phase 01 compatibility
+export const LOCATIONS = BUS_STOPS;
+
+const MIN = 60 * 1000;
 
 /**
- * Finds all matching buses for a journey from `from` to `to` and computes
- * segment-specific travel duration, estimated LKR fare, and a recommendation score.
+ * Generates a fresh demonstration dataset using relative timestamps
+ * anchored to `baseTimeMs` so arrival estimates remain valid during demos.
  */
-export function findMatchingBuses(buses, from, to) {
-  if (!from || !to || from === to) return [];
-
-  const matches = [];
-
-  for (const bus of buses) {
-    const fromIdx = bus.stops.indexOf(from);
-    const toIdx = bus.stops.indexOf(to);
-
-    if (fromIdx === -1 || toIdx === -1 || fromIdx >= toIdx) {
-      continue;
-    }
-
-    let totalMinutes = 0;
-    let totalFare = 0;
-
-    for (let i = fromIdx; i < toIdx; i++) {
-      const key = `${bus.stops[i]}->${bus.stops[i + 1]}`;
-      const metric = SEGMENT_METRICS[key] || { minutes: 18, fare: 60 };
-      totalMinutes += metric.minutes;
-      totalFare += metric.fare;
-    }
-
-    const estimatedDuration = Math.max(8, Math.round(totalMinutes * bus.speedMultiplier));
-    // Round fare to nearest 5 LKR for realistic Sri Lankan bus ticketing
-    const estimatedFare = Math.max(30, Math.round((totalFare * bus.fareMultiplier) / 5) * 5);
-
-    // Recommendation score: lower is better
-    const statusPenalty = bus.status === 'On Time' ? 0 : 25 + bus.delayMinutes;
-    const crowdPenalty = bus.crowdLevel === 'Low' ? 0 : bus.crowdLevel === 'Moderate' ? 8 : 18;
-    const score = bus.arrivalMinutes + estimatedDuration * 0.25 + statusPenalty + crowdPenalty;
-
-    matches.push({
-      ...bus,
-      from,
-      to,
-      intermediateStops: bus.stops.slice(fromIdx + 1, toIdx),
-      estimatedDuration,
-      estimatedFare,
-      score,
-    });
-  }
-
-  matches.sort((a, b) => a.score - b.score);
-
-  if (matches.length > 0) {
-    matches[0].isRecommended = true;
-  }
-
-  return matches;
+export function createInitialBuses(baseTimeMs = Date.now()) {
+  return [
+    // Required Demo Scenario: Kalmunai -> Oluvil (Bus A: wait 5m, travel 25m, LKR 80, Low)
+    {
+      id: 'bus-demo-a',
+      registrationNumber: 'EP-4582',
+      name: 'Express Bus A',
+      type: 'Express',
+      routeId: 'route-kalm-akka',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 5 * MIN,
+      stopOffsets: [0, 6, 12, 19, 25, 32, 40],
+      fareMultiplier: 80 / 60,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Low',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Required Demo Scenario: Kalmunai -> Oluvil (Bus B: wait 15m, travel 20m, LKR 60, Medium)
+    {
+      id: 'bus-demo-b',
+      registrationNumber: 'EP-2190',
+      name: 'Local Bus B',
+      type: 'Local',
+      routeId: 'route-kalm-akka',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 15 * MIN,
+      stopOffsets: [0, 5, 10, 15, 20, 27, 35],
+      fareMultiplier: 1,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Medium',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Batticaloa -> Akkaraipattu (Active, currently at Kattankudy)
+    {
+      id: 'bus-batti-akka-1',
+      registrationNumber: 'NC-7714',
+      name: 'Eastern Express 98',
+      type: 'Express',
+      routeId: 'route-batti-akka',
+      currentStopIndex: 1,
+      scheduledStartTime: baseTimeMs - 4 * MIN,
+      stopOffsets: [0, 12, 34, 52, 58, 63, 69, 75, 82, 90],
+      fareMultiplier: 1.25,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Low',
+      status: 'Active',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Batticaloa -> Akkaraipattu (Scheduled later, does not interfere with Kalmunai->Oluvil demo)
+    {
+      id: 'bus-batti-akka-2',
+      registrationNumber: 'EP-6021',
+      name: 'Coastal Local 98',
+      type: 'Local',
+      routeId: 'route-batti-akka',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 10 * MIN,
+      stopOffsets: [0, 12, 34, 52, 58, 63, 69, 75, 82, 90],
+      fareMultiplier: 1,
+      delayMinutes: 5,
+      delayReason: 'Traffic',
+      crowdLevel: 'Medium',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Akkaraipattu -> Batticaloa (Active near Oluvil)
+    {
+      id: 'bus-akka-batti-1',
+      registrationNumber: 'EP-8831',
+      name: 'SLTB Highway 98',
+      type: 'Express',
+      routeId: 'route-akka-batti',
+      currentStopIndex: 1,
+      scheduledStartTime: baseTimeMs - 2 * MIN,
+      stopOffsets: [0, 8, 15, 21, 27, 32, 38, 56, 78, 90],
+      fareMultiplier: 1.15,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Low',
+      status: 'Active',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Akkaraipattu -> Batticaloa (Scheduled)
+    {
+      id: 'bus-akka-batti-2',
+      registrationNumber: 'NC-5509',
+      name: 'Lagoon Rider 98',
+      type: 'Local',
+      routeId: 'route-akka-batti',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 18 * MIN,
+      stopOffsets: [0, 8, 15, 21, 27, 32, 38, 56, 78, 90],
+      fareMultiplier: 1,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Full',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Akkaraipattu -> Kalmunai (Active)
+    {
+      id: 'bus-akka-kalm-1',
+      registrationNumber: 'EP-1944',
+      name: 'SEUSL Campus Shuttle',
+      type: 'Express',
+      routeId: 'route-akka-kalm',
+      currentStopIndex: 1,
+      scheduledStartTime: baseTimeMs - 1 * MIN,
+      stopOffsets: [0, 8, 15, 20, 25, 30, 35],
+      fareMultiplier: 1,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Medium',
+      status: 'Active',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Akkaraipattu -> Kalmunai (Scheduled)
+    {
+      id: 'bus-akka-kalm-2',
+      registrationNumber: 'EP-3410',
+      name: 'Southern Link 312',
+      type: 'Local',
+      routeId: 'route-akka-kalm',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 12 * MIN,
+      stopOffsets: [0, 8, 15, 20, 25, 30, 35],
+      fareMultiplier: 1,
+      delayMinutes: 10,
+      delayReason: 'Road work',
+      crowdLevel: 'Low',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Kalmunai -> Sammanthurai
+    {
+      id: 'bus-kalm-samm-1',
+      registrationNumber: 'EP-7422',
+      name: 'Sammanthurai Express',
+      type: 'Express',
+      routeId: 'route-kalm-samm',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 7 * MIN,
+      stopOffsets: [0, 6, 11, 21],
+      fareMultiplier: 1.1,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Low',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+    // Sammanthurai -> Kalmunai
+    {
+      id: 'bus-samm-kalm-1',
+      registrationNumber: 'EP-7429',
+      name: 'Valley Local 214',
+      type: 'Local',
+      routeId: 'route-samm-kalm',
+      currentStopIndex: 0,
+      scheduledStartTime: baseTimeMs + 9 * MIN,
+      stopOffsets: [0, 10, 15, 21],
+      fareMultiplier: 1,
+      delayMinutes: 0,
+      delayReason: '',
+      crowdLevel: 'Medium',
+      status: 'Scheduled',
+      lastUpdated: baseTimeMs,
+      isDemo: true,
+    },
+  ];
 }
-

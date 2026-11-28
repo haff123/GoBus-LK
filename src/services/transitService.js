@@ -1,18 +1,18 @@
-import { LOCATIONS, SAMPLE_BUSES, findMatchingBuses } from '../data/busData';
+import { BUS_STOPS, createInitialBuses } from '../data/busData';
+import { findMatchingBuses } from '../utils/transitEngine';
 
 /**
- * Transit service layer (Phase 01 Foundation).
+ * Transit service layer.
  * Separates data access and calculations from UI components.
  */
 export function getAvailableLocations() {
-  return LOCATIONS;
+  return BUS_STOPS;
 }
 
-export function getSampleBuses() {
-  return SAMPLE_BUSES;
+export function getSampleBuses(baseTimeMs = Date.now()) {
+  return createInitialBuses(baseTimeMs);
 }
 
-export function searchSampleBuses(from, to) {
-  return findMatchingBuses(SAMPLE_BUSES, from, to);
+export function searchSampleBuses(fromStopId, toStopId, nowMs = Date.now()) {
+  return findMatchingBuses(createInitialBuses(nowMs), fromStopId, toStopId, nowMs);
 }
-

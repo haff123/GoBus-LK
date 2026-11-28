@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { getAvailableLocations, getSampleBuses, searchSampleBuses } from '../services/transitService';
 
-describe('GoBus LK Phase 01 Foundation', () => {
-  it('provides the 6 Eastern Province corridor locations', () => {
+describe('GoBus LK Foundation & Data Services', () => {
+  it('provides the Eastern Province corridor locations', () => {
     const locations = getAvailableLocations();
     const names = locations.map((loc) => loc.name);
     expect(names).toEqual(
@@ -17,17 +17,16 @@ describe('GoBus LK Phase 01 Foundation', () => {
     );
   });
 
-  it('loads clearly labelled sample bus data', () => {
+  it('loads clearly labelled demonstration bus data', () => {
     const buses = getSampleBuses();
-    expect(buses.length).toBeGreaterThan(0);
-    expect(buses.every((bus) => bus.isSample === true)).toBe(true);
+    expect(buses.length).toBeGreaterThanOrEqual(10);
+    expect(buses.every((bus) => bus.isDemo === true)).toBe(true);
   });
 
   it('matches buses along a valid route segment', () => {
-    const results = searchSampleBuses('Oluvil', 'Batticaloa');
+    const results = searchSampleBuses('kalmunai', 'oluvil');
     expect(results.length).toBeGreaterThan(0);
-    expect(results[0]).toHaveProperty('estimatedDuration');
-    expect(results[0]).toHaveProperty('estimatedFare');
+    expect(results[0]).toHaveProperty('estimatedTravelMinutes');
+    expect(results[0]).toHaveProperty('estimatedFareLKR');
   });
 });
-

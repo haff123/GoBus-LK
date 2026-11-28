@@ -1,164 +1,186 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
-  ArrowRight,
   Banknote,
-  Bookmark,
   Bus,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Clock,
+  Hourglass,
   MapPin,
+  Radio,
   Sparkles,
   Timer,
   Users,
+  XCircle,
 } from 'lucide-react';
+import { formatTimeClock } from '../utils/transitEngine';
 
-const CROWD_STYLES = {
-  Low: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  Moderate: 'bg-amber-50 text-amber-700 ring-amber-200',
-  High: 'bg-rose-50 text-rose-700 ring-rose-200',
+const CROWD_BADGE = {
+  Low: 'bg-emerald-50 text-[#16A34A] border-emerald-200',
+  Medium: 'bg-amber-50 text-amber-800 border-amber-200',
+  Full: 'bg-rose-50 text-[#EF4444] border-rose-200',
 };
 
-export default function BusCard({ bus, isSaved, onToggleSave, featured = false }) {
-  const isDelayed = bus.status === 'Delayed';
+export default function BusCard({
+  bus,
+  isRecommended = false,
+  isCheapest = false,
+  isLeastCrowded = false,
+}) {
+  const [showStops, setShowStops] = useState(false);
+
+  const isDelayed = bus.delayMinutes > 0;
+  const isUnavailable = bus.status === 'Cancelled' || bus.status === 'Completed';
 
   return (
     <article
-      className={`animate-fade-up relative overflow-hidden rounded-2xl bg-white p-5 transition-all duration-200 sm:p-6 ${
-        featured
-          ? 'ring-2 ring-emerald-500 shadow-xl shadow-emerald-950/10'
-          : 'ring-1 ring-slate-200/90 shadow-sm hover:shadow-md hover:ring-slate-300'
+      className={`card-surface animate-fade-in overflow-hidden p-5 transition-shadow hover:shadow-md sm:p-6 ${
+        isRecommended ? 'ring-2 ring-[#059669]' : ''
       }`}
     >
-      {/* Recommended Header Strip */}
-      {featured && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-gradient-to-r from-[#0B1426] to-slate-900 px-4 py-2.5 text-white">
-          <div className="flex items-center gap-2 text-xs font-bold tracking-wide uppercase">
-            <Sparkles className="h-4 w-4 text-emerald-400" />
-            <span className="text-emerald-300">Recommended Bus</span>
-            <span className="hidden text-slate-400 sm:inline">• Best balance of arrival, status &amp; comfort</span>
-          </div>
-          <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-400/30">
-            Fastest Option
-          </span>
-        </div>
-      )}
-
-      {/* Top Row: Bus Info & Status */}
+      {/* Top Row */}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3.5">
           <div
             className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${
-              featured
-                ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
-                : 'bg-[#0B1426] text-emerald-400'
+              isRecommended
+                ? 'bg-[#059669] text-white'
+                : 'bg-[#0F172A] text-[#10B981]'
             }`}
           >
             <Bus className="h-6 w-6" />
           </div>
+
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-lg font-extrabold text-slate-900">
-                {bus.busNumber}
+              <h3 className="text-lg font-extrabold text-[#0F172A]">{bus.name}</h3>
+              <span className="rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-[#0F172A]">
+                {bus.registrationNumber}
               </span>
-              <span className="rounded-lg bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700">
-                {bus.routeCode}
+              <span className="rounded-lg bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-[#059669]">
+                {bus.type}
               </span>
-              <span className="rounded-lg bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">
-                {bus.serviceType}
+              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-[#64748B] uppercase">
+                Demo Data
               </span>
-              {bus.isSample && (
-                <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold tracking-wide text-slate-500 uppercase">
-                  Sample Data
-                </span>
-              )}
             </div>
-            <p className="mt-1 text-sm font-medium text-slate-600">
-              {bus.routeName} • <span className="text-slate-500">{bus.operator}</span>
+
+            <p className="mt-1 text-sm font-medium text-[#64748B]">
+              {bus.fromStopName} → {bus.toStopName} • {bus.route.name}
             </p>
+
+            {/* Recommendation Tags */}
+            {(isRecommended || isCheapest || isLeastCrowded) && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {isRecommended && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[#059669] px-2.5 py-0.5 text-[11px] font-bold text-white">
+                    <Sparkles className="h-3 w-3" />
+                    Recommended
+                  </span>
+                )}
+                {isCheapest && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#047857] ring-1 ring-[#059669]/30">
+                    Lowest Fare
+                  </span>
+                )}
+                {isLeastCrowded && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-[#0F172A]">
+                    Least Crowded
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          {/* Status Badge */}
-          <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ring-1 ${
-              isDelayed
-                ? 'bg-rose-50 text-rose-700 ring-rose-200'
-                : 'bg-emerald-50 text-emerald-700 ring-emerald-200'
-            }`}
-          >
-            {isDelayed ? (
-              <>
-                <AlertTriangle className="h-3.5 w-3.5" />
-                Delayed (+{bus.delayMinutes} min)
-              </>
-            ) : (
-              <>
-                <CheckCircle2 className="h-3.5 w-3.5" />
-                On Time
-              </>
-            )}
+        {/* Status Indicators (Icon + Text, never colour alone) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-bold text-[#0F172A]">
+            Status: {bus.status}
           </span>
 
-          {/* Save / Bookmark Button */}
-          {onToggleSave && (
-            <button
-              type="button"
-              onClick={() => onToggleSave(bus.id)}
-              title={isSaved ? 'Remove from saved buses' : 'Save bus'}
-              aria-label={isSaved ? 'Remove from saved buses' : 'Save bus'}
-              className={`flex h-8 w-8 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
-                isSaved
-                  ? 'border-emerald-500 bg-emerald-50 text-emerald-600'
-                  : 'border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-700'
-              }`}
-            >
-              <Bookmark className={`h-4 w-4 ${isSaved ? 'fill-current' : ''}`} />
-            </button>
+          {isUnavailable ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-[#EF4444]">
+              <XCircle className="h-3.5 w-3.5" />
+              Unavailable
+            </span>
+          ) : isDelayed ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-800">
+              <AlertTriangle className="h-3.5 w-3.5 text-[#F59E0B]" />
+              Delayed (+{bus.delayMinutes} min)
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-[#16A34A]">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              On Time
+            </span>
           )}
         </div>
       </div>
 
       {/* Metrics Grid */}
-      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-            <Clock className="h-3.5 w-3.5 text-emerald-600" />
+      <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#64748B] uppercase">
+            <Clock className="h-3.5 w-3.5 text-[#059669]" />
             Est. Arrival
           </div>
-          <p className="mt-1 font-display text-base font-extrabold text-slate-900">
-            {bus.arrivalMinutes} min
+          <p className="mt-1 text-sm font-extrabold text-[#0F172A]">
+            {formatTimeClock(bus.adjustedArrivalMs)}
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-            <Timer className="h-3.5 w-3.5 text-slate-700" />
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#64748B] uppercase">
+            <Clock className="h-3.5 w-3.5 text-[#0F172A]" />
+            Wait Time
+          </div>
+          <p className="mt-1 text-sm font-extrabold text-[#0F172A]">
+            {bus.remainingWaitMinutes} min
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#64748B] uppercase">
+            <Hourglass className="h-3.5 w-3.5 text-[#0F172A]" />
             Travel Time
           </div>
-          <p className="mt-1 font-display text-base font-extrabold text-slate-900">
-            ~{bus.estimatedDuration} min
+          <p className="mt-1 text-sm font-extrabold text-[#0F172A]">
+            {bus.estimatedTravelMinutes} min
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-            <Banknote className="h-3.5 w-3.5 text-emerald-600" />
+        <div className="rounded-xl border border-[#059669]/30 bg-emerald-50/60 p-3">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#047857] uppercase">
+            <Timer className="h-3.5 w-3.5 text-[#059669]" />
+            Total Journey
+          </div>
+          <p className="mt-1 text-sm font-extrabold text-[#047857]">
+            {bus.totalJourneyMinutes} min
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#64748B] uppercase">
+            <Banknote className="h-3.5 w-3.5 text-[#059669]" />
             Est. Fare
           </div>
-          <p className="mt-1 font-display text-base font-extrabold text-slate-900">
-            LKR {bus.estimatedFare}
+          <p className="mt-1 text-sm font-extrabold text-[#0F172A]">
+            LKR {bus.estimatedFareLKR}
           </p>
         </div>
 
-        <div className="rounded-xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
-            <Users className="h-3.5 w-3.5 text-slate-700" />
-            Crowd Level
+        <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3">
+          <div className="flex items-center gap-1 text-[11px] font-bold text-[#64748B] uppercase">
+            <Users className="h-3.5 w-3.5 text-[#0F172A]" />
+            Crowd
           </div>
           <span
-            className={`mt-1 inline-flex items-center rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${
-              CROWD_STYLES[bus.crowdLevel] || CROWD_STYLES.Moderate
+            className={`mt-1 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-bold ${
+              CROWD_BADGE[bus.crowdLevel] || CROWD_BADGE.Medium
             }`}
           >
             {bus.crowdLevel}
@@ -166,28 +188,72 @@ export default function BusCard({ bus, isSaved, onToggleSave, featured = false }
         </div>
       </div>
 
-      {/* Bottom Route Segment & Live Note */}
-      <div className="mt-4 flex flex-col justify-between gap-2 border-t border-slate-100 pt-3.5 text-xs text-slate-500 sm:flex-row sm:items-center">
-        <div className="flex flex-wrap items-center gap-1.5 font-medium text-slate-700">
-          <span>{bus.from}</span>
-          {bus.intermediateStops.length > 0 && (
-            <>
-              <ArrowRight className="h-3.5 w-3.5 text-slate-400" />
-              <span className="text-slate-500">
-                via {bus.intermediateStops.join(', ')}
-              </span>
-            </>
-          )}
-          <ArrowRight className="h-3.5 w-3.5 text-emerald-600" />
-          <span className="font-bold text-slate-900">{bus.to}</span>
+      {/* Footer Info & Actions */}
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-3.5 text-xs text-[#64748B]">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 font-medium text-[#0F172A]">
+            <MapPin className="h-3.5 w-3.5 text-[#059669]" />
+            Current stop: <strong>{bus.currentStopName}</strong>
+          </span>
+          <span>Updated {formatTimeClock(bus.lastUpdated)}</span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-slate-500">
-          <MapPin className="h-3.5 w-3.5 text-emerald-600" />
-          <span>{bus.currentLocation}</span>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setShowStops((prev) => !prev)}
+            aria-expanded={showStops}
+            className="btn-secondary px-3 py-1.5 text-xs"
+          >
+            <span>Route Details</span>
+            {showStops ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+
+          <Link
+            to={`/track-bus?busId=${encodeURIComponent(bus.id)}`}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-slate-800"
+          >
+            <Radio className="h-3.5 w-3.5 text-[#10B981]" />
+            <span>Track Bus (Phase 03)</span>
+          </Link>
         </div>
       </div>
+
+      {/* Expandable Ordered Route Stops */}
+      {showStops && (
+        <div className="mt-4 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4">
+          <p className="text-xs font-bold tracking-wide text-[#64748B] uppercase">
+            Ordered Route Stops ({bus.route.name})
+          </p>
+          <ol className="mt-3 flex flex-wrap items-center gap-2">
+            {bus.orderedStops.map((stop, idx) => (
+              <li key={stop.id} className="flex items-center gap-2">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold ${
+                    stop.isBoard || stop.isDest
+                      ? 'bg-[#059669] text-white'
+                      : stop.isCurrent
+                      ? 'bg-[#0F172A] text-[#10B981]'
+                      : 'border border-[#E2E8F0] bg-white text-[#0F172A]'
+                  }`}
+                >
+                  {stop.name}
+                  {stop.isBoard && ' (Board)'}
+                  {stop.isDest && ' (Drop)'}
+                  {stop.isCurrent && ' (Current)'}
+                </span>
+                {idx < bus.orderedStops.length - 1 && (
+                  <span className="text-xs text-[#64748B]">→</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
     </article>
   );
 }
-

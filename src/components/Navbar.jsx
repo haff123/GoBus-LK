@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { useTransit } from '../hooks/useTransit';
+import { useBus } from '../hooks/useBus';
 
 const NAV_LINKS = [
   { to: '/', label: 'Home', end: true },
@@ -13,7 +13,7 @@ const NAV_LINKS = [
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { demoMode } = useTransit();
+  const { demoMode } = useBus();
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E2E8F0]/20 bg-[#0F172A] text-white shadow-sm">
