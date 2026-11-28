@@ -54,3 +54,4 @@ Unlike static timetables, GoBus LK's **Dynamic Smart Journey Recommendation Engi
 - Verified real-time GPS tracking and road-following routing
 - Centralized cloud database for cross-device synchronization
 - Authenticated driver accounts and multilingual (Tamil, Sinhala, English) UI
+

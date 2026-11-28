@@ -7,22 +7,28 @@ import {
   Filter,
   RotateCcw,
   SearchX,
+  ShieldCheck,
 } from 'lucide-react';
 import { useBus } from '../hooks/useBus';
 import { STOP_MAP } from '../data/busData';
 import {
   analyzeJourneys,
   findMatchingBuses,
-  formatTimeClock,
 } from '../utils/transitEngine';
 import SearchForm from '../components/SearchForm';
 import RecommendationCard from '../components/RecommendationCard';
 import DelayAlert from '../components/DelayAlert';
 import BusCard from '../components/BusCard';
 import JourneyAssistant from '../components/JourneyAssistant';
+import ConnectionStatus from '../components/ConnectionStatus';
 
 export default function Passenger() {
-  const { buses, lastSyncedAt } = useBus();
+  const {
+    buses,
+    lastSyncedAt,
+    connectionStatus,
+    retryCloudSync,
+  } = useBus();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const rawFrom = searchParams.get('from') || '';
@@ -121,9 +127,24 @@ export default function Passenger() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#64748B]">
-          <span className="rounded-xl border border-[#E2E8F0] bg-white px-3 py-2">
-            Last synced: <strong className="text-[#0F172A]">{formatTimeClock(lastSyncedAt)}</strong>
-          </span>
+          <Link
+            to={
+              hasValidParams
+                ? `/journey-guardian?from=${encodeURIComponent(
+                    rawFrom
+                  )}&to=${encodeURIComponent(rawTo)}`
+                : '/journey-guardian'
+            }
+            className="btn-primary px-3.5 py-2 text-xs"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Open Journey Guardian</span>
+          </Link>
+          <ConnectionStatus
+            status={connectionStatus}
+            lastSyncedAt={lastSyncedAt}
+            onRetry={retryCloudSync}
+          />
           {hasValidParams && (
             <span className="rounded-xl bg-[#0F172A] px-3 py-2 text-white">
               {fromName} → {toName} ({matchingBuses.length}{' '}

@@ -87,3 +87,4 @@
 > Because this is a three-hour hackathon prototype, all schedules and stops are demonstration data, driver updates sync within the same browser via LocalStorage, and bus positions represent driver-reported stops rather than live GPS. In the future, we aim to integrate verified operator schedules, real GPS feeds, a centralized cloud database, authenticated driver accounts, and Tamil, Sinhala, and English support across Sri Lanka.
 >
 > Thank you. **GoBus LK — Less Waiting. Smarter Travelling.**"
+

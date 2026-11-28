@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="640" y2="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0F172A"/>
+      <stop offset="1" stop-color="#065F46"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="360" rx="24" fill="url(#bg)"/>
+  <rect x="64" y="274" width="512" height="10" rx="5" fill="#1E293B"/>
+  <rect x="92" y="102" width="456" height="152" rx="30" fill="#F8FAFC"/>
+  <rect x="92" y="196" width="456" height="30" fill="#047857"/>
+  <rect x="118" y="124" width="84" height="56" rx="12" fill="#0F172A"/>
+  <rect x="214" y="124" width="84" height="56" rx="12" fill="#0F172A"/>
+  <rect x="310" y="124" width="84" height="56" rx="12" fill="#0F172A"/>
+  <rect x="406" y="124" width="116" height="56" rx="12" fill="#1E293B"/>
+  <circle cx="176" cy="256" r="28" fill="#0F172A" stroke="#D1FAE5" stroke-width="6"/>
+  <circle cx="464" cy="256" r="28" fill="#0F172A" stroke="#D1FAE5" stroke-width="6"/>
+  <text x="112" y="72" fill="#6EE7B7" font-family="system-ui, sans-serif" font-size="16" font-weight="700">GOBUS LK • SEMI LUXURY COACH (ILLUSTRATIVE)</text>
+</svg>
+

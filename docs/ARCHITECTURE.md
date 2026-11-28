@@ -43,12 +43,22 @@ flowchart LR
 - **Tracking & Map UI:** `BusMap.jsx` (with `ErrorBoundary`), `BusMarker.jsx`, `MapLegend.jsx`, `RouteTimeline.jsx`
 - **Assistant UI:** `JourneyAssistant.jsx`
 
-## Shared Data Management & Models
+## Shared Data Management, Repository Boundaries & Models
 
+- **`src/services/transitRepository.js` & `localTransitRepository.js`:** Repository abstraction wrapping `localStorage` (`gobus-lk-buses-v1`), schema validation (`src/utils/validators.js`), error/quota reporting, and `storage` event subscriptions—ready for a future Supabase adapter in Phase 08.
+- **`src/utils/dataFreshness.js`:** Prototype freshness heuristic (`Recent update`, `Stale update`, `Schedule only`, `Unknown`) supporting future ETA Reliability features.
 - **`BUS_STOPS`:** 11 Eastern Province stops with `id`, `name`, and approximate town-centre `coordinates` (`lat`, `lng`, `isApproximate: true`).
 - **`ROUTES`:** 6 directed routes with `stopIds`, `segmentDurations` (minutes), and `segmentFares` (LKR).
-- **`Bus` records:** `id`, `registrationNumber`, `name`, `type` (`Express`/`Local`), `routeId`, `currentStopIndex`, `scheduledStartTime`, `stopOffsets`, `fareMultiplier`, `delayMinutes`, `delayReason`, `crowdLevel` (`Low`/`Medium`/`Full`), `status` (`Scheduled`/`Active`/`Completed`/`Cancelled`), `lastUpdated`.
-- **Cross-Tab Sync:** `BusContext.jsx` writes updates to `gobus-lk-buses-v1` and listens to `window` `storage` events to synchronize other tabs in the same browser and origin.
+- **`Bus` records:** `id`, `registrationNumber`, `name`, `type` (`Express`/`Local`), `routeId`, `currentStopIndex`, `scheduledStartTime`, `stopOffsets`, `fareMultiplier`, `delayMinutes`, `delayReason`, `crowdLevel` (`Low`/`Medium`/`Full`), `status` (`Scheduled`/`Active`/`Completed`/`Cancelled`), `lastUpdated`, plus optional future GPS fields (`latitude`, `longitude`, `accuracyMeters`, `locationUpdatedAt`, `locationSource`).
+- **Cross-Tab Sync:** `BusContext.jsx` validates all mutations via `validateBusUpdate`, returns `{ ok, error, storageWarning }`, and prevents older `storage` snapshots from overwriting newer state.
+
+## Journey Guardian Engine & Replanning (`src/utils/journeyGuardian.js`)
+
+- **Consumes `transitEngine.js`:** `evaluateJourneyGuardian()` calls `findMatchingBuses()` directly so ETA, delay, and fare calculations are never duplicated.
+- **Smart Leave Now:** `recommendedDepartureMs = estimatedBoardingMs - walkToStopMinutes - safetyBufferMinutes`, classifying `Leave Later`, `Leave Now`, `Boarding Risk`, and `Bus Unreachable`.
+- **Arrive Before & Student Mode:** Uses `Asia/Colombo` (`+05:30`) date/time parsing (`parseColomboDeadlineMs`), adds `walkFromDestMinutes` to compute `estimatedFinalArrivalMs`, and subtracts `earlyArrivalMarginMinutes` in Student Mode.
+- **Smart Budget & Monitoring:** Filters out unaffordable/unreachable/late buses, prioritizes non-`Full` options, detects disruptions on `monitoredBusId`, and presents a `Use This Alternative` confirmation flow.
+- **Preferences Persistence:** Stored separately under `gobus-lk-guardian-v1` (`src/services/journeyGuardianStorage.js`, `src/hooks/useJourneyGuardian.js`), while `BusContext` continues syncing bus state across tabs for future Phase 08 Supabase integration.
 
 ## Route Matching, ETA & Recommendation Logic (`src/utils/transitEngine.js`)
 
@@ -69,3 +79,4 @@ flowchart LR
 - **Deployment:** Configured for Vercel SPA hosting via `vercel.json` (`/((?!api/).*)` → `/index.html`).
 - **Security:** Zero frontend API keys; `.env` files are gitignored; untrusted assistant text is rendered as plain React text (never raw HTML).
 - **Limitations:** Simulated schedules/stops, no live GPS, no cross-device backend, and unauthenticated driver controls.
+

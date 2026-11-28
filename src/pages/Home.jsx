@@ -9,7 +9,9 @@ import {
   LayoutDashboard,
   Radio,
   Search,
+  ShieldCheck,
   Sparkles,
+  Ticket,
 } from 'lucide-react';
 import SearchForm from '../components/SearchForm';
 
@@ -249,6 +251,54 @@ export default function Home() {
                 </p>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Smart Bus Booking Feature Highlight */}
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+        <div className="card-surface flex flex-col justify-between gap-6 border-[#059669]/30 bg-emerald-50/50 p-6 sm:p-8 lg:flex-row lg:items-center">
+          <div className="max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#059669] px-3 py-1 text-xs font-bold text-white">
+              <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+              GoBus Smart Booking
+            </span>
+            <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#0F172A] sm:text-3xl">
+              Book Your Bus. Secure Your Seat.
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#64748B] sm:text-base">
+              Find suitable buses, select available seats, reserve your journey and
+              receive a digital ticket.
+            </p>
+          </div>
+          <Link to="/book-bus" className="btn-primary shrink-0 px-6 py-3">
+            <Ticket className="h-4 w-4" aria-hidden="true" />
+            <span>Book a Bus</span>
+          </Link>
+        </div>
+      </section>
+
+      {/* Journey Guardian Feature Highlight */}
+      <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
+        <div className="rounded-2xl bg-[#0F172A] p-6 text-white shadow-sm sm:p-10">
+          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#059669]/40 bg-[#059669]/15 px-3 py-1 text-xs font-bold text-emerald-300">
+                <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                GoBus LK 2.0 • Journey Guardian
+              </span>
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                Your journey, protected from unexpected delays.
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-300 sm:text-base">
+                Know when to leave, stay within your budget and discover better
+                alternatives when your travel plans change.
+              </p>
+            </div>
+            <Link to="/journey-guardian" className="btn-primary shrink-0 px-6 py-3">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Plan My Journey</span>
+            </Link>
           </div>
         </div>
       </section>

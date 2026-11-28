@@ -56,3 +56,4 @@ React JS, Vite, Tailwind CSS, React Router DOM, Lucide React, Leaflet, React Lea
 - **Team Name:** `[Insert Team Name]`
 - **Team Members:** `[Insert Member Name(s) and Role(s)]`
 - **Hackathon:** MLH Campus Hack Days SEUSL 2026
+

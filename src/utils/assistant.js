@@ -13,18 +13,44 @@ export const SUGGESTED_QUESTIONS = [
   'When will the next bus arrive?',
 ];
 
+const STOP_ALIASES = [
+  { id: 'batticaloa', terms: ['batticaloa', 'மட்டக்களப்பு', 'මඩකලපුව'] },
+  { id: 'kattankudy', terms: ['kattankudy', 'காத்தான்குடி', 'කාත්තන්කුඩි'] },
+  { id: 'kaluwanchikudy', terms: ['kaluwanchikudy', 'களுவாஞ்சிக்குடி'] },
+  { id: 'kalmunai', terms: ['kalmunai', 'கல்முனை', 'කල්මුණේ', 'කල්මුනේ'] },
+  { id: 'sainthamaruthu', terms: ['sainthamaruthu', 'சாய்ந்தமருது'] },
+  { id: 'karaitivu', terms: ['karaitivu', 'காரைதீவு'] },
+  { id: 'sammanthurai', terms: ['sammanthurai', 'சம்மாந்துறை', 'සම්මන්තුරේ'] },
+  { id: 'nintavur', terms: ['nintavur', 'நிந்தவூர்'] },
+  { id: 'oluvil', terms: ['oluvil', 'ஒலுவில்', 'ஒலுவிலு', 'ඔලුවිල්'] },
+  { id: 'addalaichenai', terms: ['addalaichenai', 'அட்டாளைச்சேனை'] },
+  { id: 'akkaraipattu', terms: ['akkaraipattu', 'அக்கரைப்பற்று', 'අක්කරපත්තුව'] },
+];
+
+export function detectQueryLanguage(query) {
+  if (/[\u0B80-\u0BFF]/.test(query || '')) return 'ta';
+  if (/[\u0D80-\u0DFF]/.test(query || '')) return 'si';
+  return 'en';
+}
+
 /**
- * Extracts ordered stop IDs mentioned in natural-language text.
+ * Extracts ordered stop IDs mentioned in natural-language text (English, Tamil, Sinhala).
  */
 export function extractStopsFromQuery(query) {
   if (!query || typeof query !== 'string') return [];
-  const lower = query.toLowerCase();
+  const lower = query.toLowerCase().replace(/[?,!.;:]+/g, ' ');
 
   const found = [];
-  for (const stop of BUS_STOPS) {
-    const idx = lower.indexOf(stop.name.toLowerCase());
-    if (idx !== -1) {
-      found.push({ id: stop.id, index: idx });
+  for (const entry of STOP_ALIASES) {
+    let bestIdx = -1;
+    for (const term of entry.terms) {
+      const idx = lower.indexOf(term.toLowerCase());
+      if (idx !== -1 && (bestIdx === -1 || idx < bestIdx)) {
+        bestIdx = idx;
+      }
+    }
+    if (bestIdx !== -1) {
+      found.push({ id: entry.id, index: bestIdx });
     }
   }
 
@@ -32,16 +58,59 @@ export function extractStopsFromQuery(query) {
   return found.map((item) => item.id);
 }
 
+const STOP_NAME_SET = new Set(BUS_STOPS.map((s) => s.name.toLowerCase()));
+const NON_STOP_PHRASE_TOKENS = new Set([
+  'my',
+  'the',
+  'a',
+  'an',
+  'fastest',
+  'cheapest',
+  'next',
+  'bus',
+  'buses',
+  'work',
+  'campus',
+  'university',
+  'home',
+  'school',
+  'get',
+  'arrive',
+  'travel',
+  'go',
+]);
+
+/**
+ * Detects explicit "from X" or "to Y" place names that are not in BUS_STOPS.
+ */
+export function findUnsupportedLocationMention(query) {
+  if (!query || typeof query !== 'string') return null;
+  const cleaned = query.replace(/[?,!.;:]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const matches = [...cleaned.matchAll(/\b(?:from|to)\s+([A-Za-z]+)/gi)];
+
+  for (const m of matches) {
+    const candidate = m[1];
+    const lower = candidate.toLowerCase();
+    if (!STOP_NAME_SET.has(lower) && !NON_STOP_PHRASE_TOKENS.has(lower)) {
+      return candidate;
+    }
+  }
+  return null;
+}
+
 export function detectIntent(query) {
   const lower = (query || '').toLowerCase();
-  if (/(delay|late|behind schedule)/.test(lower)) return 'delay';
-  if (/(cheap|lowest fare|price|cost|fare|lkr)/.test(lower)) return 'cheapest';
-  if (/(crowd|less crowded|fewer passengers|empty|seat|comfort)/.test(lower)) {
+  if (/(leave home|when should i leave|arrive before|deadline|lecture|exam|budget|under rs|under lkr)/.test(lower)) {
+    return 'journey_guardian';
+  }
+  if (/(delay|late|behind schedule|தாமதம்|ප්‍රමාද)/.test(lower)) return 'delay';
+  if (/(cheap|lowest fare|price|cost|fare|lkr|கட்டணம்|மலிவான|මිල|අඩුම)/.test(lower)) return 'cheapest';
+  if (/(crowd|less crowded|fewer passengers|empty|seat|comfort|கூட்டம்|සෙනඟ)/.test(lower)) {
     return 'least_crowded';
   }
-  if (/(fastest|quickest|soonest|best bus|recommend)/.test(lower)) return 'fastest';
-  if (/(when|arrive|arrival|next bus|wait|eta)/.test(lower)) return 'arrival';
-  if (/(from|to|travel|go|bus|route|find)/.test(lower)) return 'journey_search';
+  if (/(fastest|quickest|soonest|best bus|recommend|விரைவான|வேகமான|වේගවත්)/.test(lower)) return 'fastest';
+  if (/(when|arrive|arrival|next bus|wait|eta|எப்போது|அடுத்த|පැමිණෙන්නේ|කීයටද|ඊළඟ)/.test(lower)) return 'arrival';
+  if (/(from|to|travel|go|bus|route|find|பேருந்து|බස්)/.test(lower)) return 'journey_search';
   return 'unknown';
 }
 
@@ -64,6 +133,17 @@ export function runRuleBasedAssistant(
   }
 
   const intent = detectIntent(trimmed);
+  const unsupportedLocation = findUnsupportedLocationMention(trimmed);
+  if (unsupportedLocation) {
+    const supportedList = BUS_STOPS.map((s) => s.name).join(', ');
+    return {
+      text: `"${unsupportedLocation}" is not supported by the current demonstration network. Supported stops are: ${supportedList}.`,
+      intent: 'unsupported_location',
+      mode: 'rule-based',
+      actionRoute: null,
+    };
+  }
+
   const mentionedStops = extractStopsFromQuery(trimmed);
 
   let effectiveFrom = mentionedStops[0] || '';
@@ -110,6 +190,22 @@ export function runRuleBasedAssistant(
       intent,
       mode: 'rule-based',
       actionRoute: null,
+    };
+  }
+
+  if (intent === 'journey_guardian') {
+    const guardianRoute =
+      effectiveFrom && effectiveTo && effectiveFrom !== effectiveTo
+        ? `/journey-guardian?from=${encodeURIComponent(
+            effectiveFrom
+          )}&to=${encodeURIComponent(effectiveTo)}`
+        : '/journey-guardian';
+
+    return {
+      text: 'You can configure your arrival deadline, walking duration, travel budget, and Student Travel Mode in GoBus Journey Guardian for live leave-home countdowns and automatic alternative replanning.',
+      intent,
+      mode: 'rule-based',
+      actionRoute: guardianRoute,
     };
   }
 
@@ -193,12 +289,31 @@ export function runRuleBasedAssistant(
     const earliest = [...matches].sort(
       (a, b) => a.adjustedArrivalMs - b.adjustedArrivalMs
     )[0];
+    const lang = detectQueryLanguage(trimmed);
+    const arrivalTime = formatTimeClock(earliest.adjustedArrivalMs);
+    if (lang === 'ta') {
+      return {
+        text: `${fromName} → ${toName} அடுத்த பேருந்து: ${earliest.name} (${earliest.registrationNumber}), வருகை நேரம் ${arrivalTime} (சுமார் ${earliest.remainingWaitMinutes} நிமிடங்களில்).`,
+        intent,
+        mode: 'rule-based',
+        language: 'ta',
+        actionRoute,
+      };
+    }
+    if (lang === 'si') {
+      return {
+        text: `${fromName} → ${toName} ඊළඟ බස් රථය: ${earliest.name} (${earliest.registrationNumber}), පැමිණෙන වේලාව ${arrivalTime} (මිනිත්තු ${earliest.remainingWaitMinutes} කින්).`,
+        intent,
+        mode: 'rule-based',
+        language: 'si',
+        actionRoute,
+      };
+    }
     return {
-      text: `The next bus from ${fromName} to ${toName} is ${earliest.name} (${earliest.registrationNumber}), estimated to arrive at ${formatTimeClock(
-        earliest.adjustedArrivalMs
-      )} (in ${earliest.remainingWaitMinutes} min).`,
+      text: `The next bus from ${fromName} to ${toName} is ${earliest.name} (${earliest.registrationNumber}), estimated to arrive at ${arrivalTime} (in ${earliest.remainingWaitMinutes} min).`,
       intent,
       mode: 'rule-based',
+      language: 'en',
       actionRoute,
     };
   }

@@ -1,6 +1,8 @@
 import { ROUTE_MAP, STOP_MAP } from '../data/busData';
+import { evaluateBusFreshness } from './dataFreshness';
 
 const MIN_MS = 60 * 1000;
+export const BOARDING_GRACE_PERIOD_MS = 5 * 60 * 1000;
 
 export const CROWD_RANK = {
   Low: 1,
@@ -90,9 +92,11 @@ export function findMatchingBuses(
     const adjustedArrivalMs = scheduledArrivalMs + delayMinutes * MIN_MS;
 
     const isAtBoardingStop = bus.status === 'Active' && currentStopIdx === fromIndex;
+    const withinBoardingGrace =
+      isAtBoardingStop && adjustedArrivalMs >= safeNow - BOARDING_GRACE_PERIOD_MS;
 
-    // Exclude expired boarding times unless bus is explicitly at boarding stop
-    if (adjustedArrivalMs < safeNow && !isAtBoardingStop) {
+    // Exclude expired boarding times unless bus is at boarding stop within grace window
+    if (adjustedArrivalMs < safeNow && !withinBoardingGrace) {
       continue;
     }
 
@@ -102,6 +106,9 @@ export function findMatchingBuses(
     );
     const estimatedTravelMinutes = Math.max(1, Math.round(destOffsetMin - boardOffsetMin));
     const totalJourneyMinutes = remainingWaitMinutes + estimatedTravelMinutes;
+    const estimatedDestinationArrivalMs =
+      adjustedArrivalMs + estimatedTravelMinutes * MIN_MS;
+    const freshness = evaluateBusFreshness(bus, safeNow);
     const estimatedFareLKR = calculateSegmentFare(
       route,
       fromIndex,
@@ -113,10 +120,13 @@ export function findMatchingBuses(
 
     matches.push({
       ...bus,
+      busId: bus.id,
       delayMinutes,
       route,
       fromStopId,
       toStopId,
+      boardingStopId: fromStopId,
+      destinationStopId: toStopId,
       fromStopName: stopMap[fromStopId]?.name || fromStopId,
       toStopName: stopMap[toStopId]?.name || toStopId,
       fromIndex,
@@ -124,10 +134,13 @@ export function findMatchingBuses(
       currentStopName: stopMap[currentStopId]?.name || currentStopId,
       scheduledArrivalMs,
       adjustedArrivalMs,
+      estimatedBoardingMs: adjustedArrivalMs,
+      estimatedDestinationArrivalMs,
       remainingWaitMinutes,
       estimatedTravelMinutes,
       totalJourneyMinutes,
       estimatedFareLKR,
+      freshness,
       crowdRank: CROWD_RANK[bus.crowdLevel] || 2,
       orderedStops: route.stopIds.map((id, idx) => ({
         id,
@@ -212,7 +225,7 @@ export function analyzeJourneys(matches) {
   const leastCrowdedBus = [...matches].sort(compareLeastCrowded)[0];
 
   const nextAlternative =
-    allByFastest.find((b) => b.id !== recommendedBus.id) || null;
+    sortedForRec.find((b) => b.id !== recommendedBus.id) || null;
 
   const rawDiff = nextAlternative
     ? nextAlternative.totalJourneyMinutes - recommendedBus.totalJourneyMinutes

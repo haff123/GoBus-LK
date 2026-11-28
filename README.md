@@ -31,6 +31,16 @@ GoBus LK connects **Passenger** and **Driver** workflows in a lightweight, mobil
 - **Passenger Dashboard (`/find-bus`):** URL query search (`?from=...&to=...`), 30-second periodic ETA refresh, sorting (`Recommended`, `Earliest`, `Fastest`, `Lowest Fare`, `Least Crowded`), filtering (`All`, `Express`, `Local`, `On-Time`), expandable route stop details, `DelayAlert`, and `RecommendationCard`.
 - **Driver Dashboard (`/driver`):** Bus selector, journey lifecycle controls (`Start`, `End`, `Cancel`), forward-only active stop progression with visual timeline, delay presets & custom input (`0–180` min) with reasons, crowd level controls (`Low`, `Medium`, `Full`), and `Reset Demo Data` confirmation.
 - **Simulated Bus Tracking (`/track-bus`):** Interactive Leaflet + OpenStreetMap map with custom `divIcon` markers (On-Time Green, Delayed Amber, Selected Blue, Bus Stops Navy), illustrative stop-to-stop route polylines, `MapLegend`, `RouteTimeline` fallback, and `ErrorBoundary` resilience.
+- **GoBus Journey Guardian (`/journey-guardian`):** Proactive journey planning with **Smart Leave Now** (manual walk + buffer countdowns), **Arrive Before Mode** (`Asia/Colombo` deadline filtering), **Smart Budget** (LKR cap), **Student Travel Mode** (early-arrival margins), **Automatic Journey Replanning** with explicit `Use This Alternative` confirmation, and dismissible in-app `JourneyAlert`s.
+- **Multi-Bus Transfer Planner (`/journey-planner`):** Time-dependent direct + 1-transfer routing (e.g., Sammanthurai → Kalmunai → Oluvil) with configurable transfer buffer, missed-connection detection, and boarded-leg preservation.
+- **GoBus Smart Booking & Checkout (`/book-bus`, `/bus/:tripId`, `/booking/:tripId`, `/booking/:tripId/payment`, `/booking-success/:bookingId`, `/my-bookings`, `/ticket/:ticketId`):** 10 bookable sample buses, segment-based interactive 2x2 seat selection, passenger checkout, 4 payment options (`Demo Card`, `Demo QR`, `Demo Bank Transfer`, `Pay on Boarding`), printable receipts, digital QR tickets, and atomic Smart Rebooking.
+- **Passenger Authentication & Driver QR Scanner (`/login`, `/register`, `/driver/scan-ticket`):** Optional Supabase passenger accounts and driver QR/manual ticket verification with `Pay on Boarding` collection and boarding confirmation.
+- **Smart QR Bus Stops (`/qr-stops`, `/stop/:stopId`):** Dynamic stop departure boards and downloadable/printable QR code posters (`qrcode`).
+- **ETA Reliability & Service Alerts (`/service-alerts`):** Qualitative reliability indicators (`Recent GPS information`, `Recent driver update`, `Schedule-based estimate`, `Stale information`, `Offline cached information`) and active disruption tracking.
+- **Community Reporting & Multilingual EN/TA/SI (`/community`):** Privacy-preserving community observations plus English, Tamil, and Sinhala UI & Rule-Based Assistant support.
+- **Operator Analytics (`/operator`):** Snapshot KPIs, route delay breakdown, and CSV export (`operator_roles`-protected in Cloud Mode).
+- **Driver Smartphone GPS Sharing (Phase 09):** Permission-based foreground `navigator.geolocation` sharing in Cloud Mode (`003_gps_tracking.sql`, `DriverGPSPanel.jsx`) with 90s renewable lease, server-side rate limiting, Leaflet `LocationAccuracyCircle`, freshness indicators, and automatic fallback to driver-reported stops. See [docs/GPS_TRACKING_SETUP.md](docs/GPS_TRACKING_SETUP.md).
+- **Supabase Cloud & Realtime Sync (Phase 08):** Supports `local` (LocalStorage) and `cloud` (Supabase PostgreSQL + Auth + RLS + Realtime `postgres_changes` + read-only offline cache `gobus-lk-cloud-cache-v1`). See [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md).
 - **GoBus AI Assistant:** Conversational assistant on `/find-bus` running in deterministic **Rule-Based Assistant Mode** (offline-capable, zero API keys required) with an optional `POST /api/assistant` client hook.
 
 ---
@@ -113,7 +123,7 @@ GoBus-LK/
 
 ## Installation Instructions
 
-**Prerequisites:** Node.js 18+ (tested on Node.js `v26.9.0`) and npm.
+**Prerequisites:** Node.js `^20.19.0` or `>=22.12.0` (required by Vite 8; tested on Node.js `v26.9.0`) and npm.
 
 ```bash
 # 1. Clone the repository
@@ -195,6 +205,14 @@ Automated browser screenshots were not captured in this environment. To add scre
 ---
 
 ## Future Improvements
+
+See [docs/V2_ROADMAP.md](docs/V2_ROADMAP.md) for the full GoBus LK 2.0 roadmap (Phases 06–15).
+
+### Phase 06 Reliability & Architecture Upgrades
+- Validated journey state transitions (`validators.js`) and safe `localStorage` error/quota warnings (`localTransitRepository.js`).
+- Added 5-minute active boarding grace period, non-Full alternative comparisons, and `dataFreshness.js` heuristics.
+- Improved assistant unsupported-location detection (never silently falling back to the selected route) and avoided unnecessary `/api/assistant` calls when external AI is disabled.
+- Added `transitRepository.js` boundary and optional GPS fields for future Supabase & GPS phases.
 
 - Verified official public transportation schedules
 - Real-time GPS-based bus tracking

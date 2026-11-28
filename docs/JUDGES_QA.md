@@ -59,3 +59,4 @@
 
 20. **What are the limitations of this prototype?**  
     Simulated demonstration data, no live GPS tracking, same-browser `localStorage` sync only, unauthenticated Driver Dashboard, and Rule-Based Assistant active by default.
+

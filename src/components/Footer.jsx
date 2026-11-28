@@ -4,8 +4,14 @@ import { ShieldAlert } from 'lucide-react';
 const QUICK_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/find-bus', label: 'Find Bus' },
+  { to: '/journey-planner', label: 'Transfer Planner' },
+  { to: '/journey-guardian', label: 'Journey Guardian' },
   { to: '/track-bus', label: 'Track Bus' },
+  { to: '/qr-stops', label: 'QR Bus Stops' },
+  { to: '/service-alerts', label: 'Service Alerts' },
+  { to: '/community', label: 'Community Reports' },
   { to: '/driver', label: 'Driver Dashboard' },
+  { to: '/operator', label: 'Operator Analytics' },
   { to: '/about', label: 'About' },
 ];
 

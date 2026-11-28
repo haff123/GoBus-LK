@@ -27,3 +27,4 @@
 ## Offline / Connectivity Fallback
 - If the deployed Vercel URL is unreachable, run `npm run dev` locally at `http://localhost:5173/`.
 - If OpenStreetMap tiles do not load, point out the `Map temporarily unavailable` / tile warning banner and demonstrate the live `RouteTimeline` on `/track-bus`.
+

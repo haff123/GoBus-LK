@@ -2,41 +2,51 @@ import { runRuleBasedAssistant } from '../utils/assistant';
 
 /**
  * Sends a passenger question to the optional server-side AI endpoint (/api/assistant)
- * when available, and automatically falls back to the deterministic rule-based assistant.
+ * only when explicitly enabled; otherwise uses the deterministic rule-based assistant
+ * immediately without unnecessary failed network calls.
  */
 export async function askJourneyAssistant(
   question,
-  { buses, fromStopId, toStopId, nowMs = Date.now(), history = [] } = {}
+  {
+    buses,
+    fromStopId,
+    toStopId,
+    nowMs = Date.now(),
+    history = [],
+    useExternalApi = import.meta.env?.VITE_ENABLE_ASSISTANT_API === 'true',
+  } = {}
 ) {
-  try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3500);
+  if (useExternalApi) {
+    try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 3500);
 
-    const response = await fetch('/api/assistant', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: controller.signal,
-      body: JSON.stringify({
-        question,
-        fromStopId,
-        toStopId,
-        history: history.slice(-4),
-      }),
-    });
+      const response = await fetch('/api/assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          question,
+          fromStopId,
+          toStopId,
+          history: history.slice(-4),
+        }),
+      });
 
-    clearTimeout(timeoutId);
+      clearTimeout(timeoutId);
 
-    if (response.ok) {
-      const data = await response.json();
-      if (data && typeof data.text === 'string' && data.text.trim()) {
-        return {
-          ...data,
-          mode: 'external-ai',
-        };
+      if (response.ok) {
+        const data = await response.json();
+        if (data && typeof data.text === 'string' && data.text.trim()) {
+          return {
+            ...data,
+            mode: 'external-ai',
+          };
+        }
       }
+    } catch {
+      // Fall back cleanly to deterministic rule-based assistant
     }
-  } catch {
-    // Endpoint unavailable (e.g., standard Vite dev or AI_ENABLED=false): fall back cleanly
   }
 
   return runRuleBasedAssistant(question, {
@@ -46,4 +56,3 @@ export async function askJourneyAssistant(
     nowMs,
   });
 }
-

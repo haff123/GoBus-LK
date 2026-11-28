@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   AlertCircle,
@@ -12,15 +12,26 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { useBus } from '../hooks/useBus';
+import { useRealtimeLocations } from '../hooks/useRealtimeLocations';
 import { ROUTE_MAP, STOP_MAP } from '../data/busData';
 import { formatTimeClock } from '../utils/transitEngine';
+import { resolveBusLocation } from '../utils/locationFreshness';
 import BusMap from '../components/BusMap';
 import MapLegend from '../components/MapLegend';
 import RouteTimeline from '../components/RouteTimeline';
+import ConnectionStatus from '../components/ConnectionStatus';
+import GPSStatusIndicator from '../components/GPSStatusIndicator';
 
 export default function Tracking() {
-  const { buses, lastSyncedAt } = useBus();
+  const { buses, lastSyncedAt, connectionStatus, retryCloudSync } = useBus();
+  const { locationsByTripId } = useRealtimeLocations();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [nowMs, setNowMs] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => setNowMs(Date.now()), 15000);
+    return () => clearInterval(timer);
+  }, []);
 
   const urlBusId = searchParams.get('bus') || searchParams.get('busId') || '';
 
@@ -64,6 +75,16 @@ export default function Tracking() {
   }, [urlBusId, trackableBuses, filteredBuses]);
 
   const selectedRoute = selectedBus ? ROUTE_MAP[selectedBus.routeId] : null;
+  const selectedCurrentStopId =
+    selectedRoute?.stopIds[selectedBus?.currentStopIndex || 0] || selectedRoute?.stopIds[0];
+  const selectedResolvedLocation = selectedBus
+    ? resolveBusLocation(
+        selectedBus,
+        locationsByTripId[selectedBus.id],
+        STOP_MAP[selectedCurrentStopId]?.coordinates,
+        nowMs
+      )
+    : null;
 
   // Actual dashboard statistics
   const delayedCount = trackableBuses.filter((b) => b.delayMinutes > 0).length;
@@ -133,9 +154,11 @@ export default function Tracking() {
             This prototype does not use actual GPS tracking.
           </span>
         </div>
-        <span className="text-[11px] text-amber-800">
-          Last synced: {formatTimeClock(lastSyncedAt)}
-        </span>
+        <ConnectionStatus
+          status={connectionStatus}
+          lastSyncedAt={lastSyncedAt}
+          onRetry={retryCloudSync}
+        />
       </div>
 
       {/* Invalid / Unavailable URL Bus ID Warning */}
@@ -278,6 +301,8 @@ export default function Tracking() {
           <BusMap
             buses={filteredBuses}
             selectedBus={selectedBus}
+            locationsByTripId={locationsByTripId}
+            nowMs={nowMs}
             onSelectBus={handleSelectBus}
             resetTrigger={resetTrigger}
             onResetView={handleResetView}
@@ -299,6 +324,10 @@ export default function Tracking() {
                   <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-xs font-bold text-[#0F172A]">
                     {selectedBus.registrationNumber}
                   </span>
+                </div>
+
+                <div className="mt-4">
+                  <GPSStatusIndicator resolvedLocation={selectedResolvedLocation} />
                 </div>
 
                 <dl className="mt-4 space-y-2.5 text-xs sm:text-sm">

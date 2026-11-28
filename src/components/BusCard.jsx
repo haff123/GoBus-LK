@@ -11,12 +11,16 @@ import {
   Hourglass,
   MapPin,
   Radio,
+  ShieldCheck,
   Sparkles,
+  Ticket,
   Timer,
   Users,
   XCircle,
 } from 'lucide-react';
 import { formatTimeClock } from '../utils/transitEngine';
+import { evaluateEtaReliability } from '../utils/etaReliability';
+import ReliabilityBadge from './ReliabilityBadge';
 
 const CROWD_BADGE = {
   Low: 'bg-emerald-50 text-[#16A34A] border-emerald-200',
@@ -34,6 +38,7 @@ export default function BusCard({
 
   const isDelayed = bus.delayMinutes > 0;
   const isUnavailable = bus.status === 'Cancelled' || bus.status === 'Completed';
+  const reliability = evaluateEtaReliability({ bus });
 
   return (
     <article
@@ -195,10 +200,25 @@ export default function BusCard({
             <MapPin className="h-3.5 w-3.5 text-[#059669]" />
             Current stop: <strong>{bus.currentStopName}</strong>
           </span>
+          <ReliabilityBadge reliability={reliability} />
           <span>Updated {formatTimeClock(bus.lastUpdated)}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {bus.bookingEnabled && !isUnavailable && (
+            <Link
+              to={`/booking/${encodeURIComponent(
+                bus.id
+              )}?from=${encodeURIComponent(bus.fromStopId)}&to=${encodeURIComponent(
+                bus.toStopId
+              )}`}
+              className="btn-primary px-3 py-1.5 text-xs"
+            >
+              <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Book Now</span>
+            </Link>
+          )}
+
           <button
             type="button"
             onClick={() => setShowStops((prev) => !prev)}
@@ -212,6 +232,18 @@ export default function BusCard({
               <ChevronDown className="h-3.5 w-3.5" />
             )}
           </button>
+
+          <Link
+            to={`/journey-guardian?from=${encodeURIComponent(
+              bus.fromStopId
+            )}&to=${encodeURIComponent(bus.toStopId)}&bus=${encodeURIComponent(
+              bus.id
+            )}`}
+            className="btn-primary px-3 py-1.5 text-xs"
+          >
+            <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Protect This Journey</span>
+          </Link>
 
           <Link
             to={`/track-bus?bus=${encodeURIComponent(bus.id)}`}

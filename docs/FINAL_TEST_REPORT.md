@@ -39,3 +39,4 @@
 ## Known Issues
 
 - None blocking build, lint, or automated tests. Prototype limitations (simulated data, no live GPS, same-browser `localStorage` sync, unauthenticated driver UI) are documented in `README.md`.
+
