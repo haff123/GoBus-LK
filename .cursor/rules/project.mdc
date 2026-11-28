@@ -1,0 +1,29 @@
+---
+description: GoBus LK project architecture, design system, and hackathon development rules
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# GoBus LK — Project Rules
+
+- Always inspect existing files before making changes.
+- Preserve existing working functionality.
+- Use React functional components and hooks.
+- Use JavaScript and reusable components.
+- Follow the established design system:
+  - Primary: `#059669`, Primary Dark: `#047857`, Secondary: `#0F172A`
+  - Background: `#F8FAFC`, Card Background: `#FFFFFF`, Border: `#E2E8F0`
+  - Main Text: `#0F172A`, Secondary Text: `#64748B`
+  - Success: `#16A34A`, Warning: `#F59E0B`, Error: `#EF4444`
+- Keep the application mobile responsive (mobile-first).
+- Avoid unnecessary dependencies.
+- Keep business logic separate from UI components (`src/services/`, `src/utils/`, `src/context/`).
+- Use a shared source of truth for bus data (`src/data/busData.js`).
+- Clearly label simulated transportation data (Demo Mode).
+- Never invent official bus schedules or claim simulated GPS locations are live.
+- Never expose API keys in frontend code.
+- Do not introduce authentication or payment features.
+- Do not implement features outside the requested development phase.
+- Run relevant tests (`npm test`) and build checks (`npm run lint`, `npm run build`) after major changes.
+- Prioritize functionality because the total development time is only three hours.
+
